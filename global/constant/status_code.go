@@ -1,4 +1,4 @@
-package consts
+package constant
 
 // Status codes for API responses
 const (

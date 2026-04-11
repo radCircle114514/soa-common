@@ -18,3 +18,6 @@ var (
 	GormDB *gorm.DB
 	RDB    *redis.Client
 )
+
+// Conf holds the application configuration loaded at startup
+var Conf *Configuration

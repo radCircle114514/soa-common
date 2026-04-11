@@ -7,7 +7,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/iznilul/soa-common/errs"
 	"github.com/iznilul/soa-common/global"
-	"github.com/iznilul/soa-common/global/constant"
+	consts "github.com/iznilul/soa-common/global/constant"
 )
 
 // ExceptionMiddleware recovers from panics and returns a JSON error response
@@ -16,7 +16,15 @@ func ExceptionMiddleware(c *gin.Context) {
 		if err := recover(); err != nil {
 			global.Error.Error(err, string(debug.Stack()))
 			errorMsg := errs.ErrorToString(err)
-			c.JSON(http.StatusOK, gin.H{"code": consts.FAIL, "msg": errorMsg})
+			statusCode := consts.PANIC
+			if errs.IsExpectedError(err) {
+				statusCode = consts.FAIL
+			}
+			c.JSON(http.StatusOK, gin.H{
+				"code":     statusCode,
+				"err_code": errs.ErrorToClientCode(err),
+				"msg":      errorMsg,
+			})
 			c.Abort()
 		}
 	}()
