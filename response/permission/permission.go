@@ -1,4 +1,4 @@
-package response
+package permission
 
 type PermissionTreeVO struct {
 	ID       int                 `json:"id"`

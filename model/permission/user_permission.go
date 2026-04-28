@@ -1,4 +1,4 @@
-package model
+package permission
 
 /**
  * @Author: prince.lee <leeprince@foxmail.com>

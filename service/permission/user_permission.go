@@ -1,4 +1,4 @@
-package service
+package permission
 
 import (
 	"strconv"
@@ -6,17 +6,17 @@ import (
 	"github.com/iznilul/soa-common/errs"
 	"github.com/iznilul/soa-common/global"
 	"github.com/iznilul/soa-common/global/constant"
-	"github.com/iznilul/soa-common/model"
-	"github.com/iznilul/soa-common/request"
+	"github.com/iznilul/soa-common/model/permission"
+	req "github.com/iznilul/soa-common/request/permission"
 	"gorm.io/gorm"
 )
 
-func CreateUserPermission(ao request.CreateUserPermissionAO) {
+func CreateUserPermission(ao req.CreateUserPermissionAO) {
 	tx := global.GormDB
 	userID := ao.UserID
 	permissionID := ao.PermissionID
 
-	var userPermissions []model.UserPermission
+	var userPermissions []permission.UserPermission
 
 	result := FilterPermissionIDs(permissionID)
 
@@ -25,7 +25,7 @@ func CreateUserPermission(ao request.CreateUserPermissionAO) {
 		if err != nil {
 			panic(errs.AppError{Kind: errs.KindValidation, PublicMsg: "参数错误"})
 		}
-		userPermission := model.UserPermission{
+		userPermission := permission.UserPermission{
 			UserID:       userID,
 			PermissionID: int64(atoi),
 		}
@@ -33,7 +33,7 @@ func CreateUserPermission(ao request.CreateUserPermissionAO) {
 	}
 
 	err := tx.Transaction(func(tx *gorm.DB) error {
-		db1 := tx.Delete(&model.UserPermission{}, "user_id = ?", userID)
+		db1 := tx.Delete(&permission.UserPermission{}, "user_id = ?", userID)
 		if err := db1.Error; err != nil {
 			return err
 		}
@@ -50,7 +50,7 @@ func CreateUserPermission(ao request.CreateUserPermissionAO) {
 
 func GetUserPermission(userID string) []string {
 	var permissionIDs []string
-	var userPermissions []model.UserPermission
+	var userPermissions []permission.UserPermission
 	err := global.GormDB.Where("user_id = ?", userID).Select("permission_id").Find(&userPermissions).Error
 	if err != nil {
 		panic(errs.AppError{Kind: errs.KindBusiness, PublicMsg: "获取权限失败"})
@@ -64,17 +64,17 @@ func GetUserPermission(userID string) []string {
 
 func FilterPermissionIDs(permissionIDs []string) []string {
 	var result []string
-	for _, permissionID := range permissionIDs {
-		atoi, _ := strconv.Atoi(permissionID)
+	for _, permID := range permissionIDs {
+		atoi, _ := strconv.Atoi(permID)
 		if atoi <= 0 {
 			continue
 		}
-		permission, err := PermissionMap[atoi]
+		perm, err := PermissionMap[atoi]
 		if !err {
 			panic(errs.AppError{Kind: errs.KindBusiness, PublicMsg: "权限不存在"})
 		}
-		if permission.Type != constant.PermissionModule {
-			result = append(result, permissionID)
+		if perm.Type != constant.PermissionModule {
+			result = append(result, permID)
 		}
 	}
 	return result

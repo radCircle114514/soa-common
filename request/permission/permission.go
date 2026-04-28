@@ -1,4 +1,4 @@
-package request
+package permission
 
 type CreateUserPermissionAO struct {
 	UserID       string   `json:"user_id"`
