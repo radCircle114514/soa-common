@@ -9,8 +9,9 @@ import (
 
 	"github.com/dgrijalva/jwt-go"
 	"github.com/gin-gonic/gin"
-	"github.com/iznilul/soa-common/errs"
 )
+
+const CodeAuth = 10002
 
 type MyClaims struct {
 	UserID           string                 `json:"userid"`
@@ -72,7 +73,7 @@ func JWTAuthMiddleware(c *gin.Context) {
 	authHeader := c.Request.Header.Get("Authorization")
 	if authHeader == "" {
 		c.JSON(http.StatusOK, gin.H{
-			"code": errs.CodeAuth,
+			"code": CodeAuth,
 			"msg":  "请求头中的auth为空",
 		})
 		c.Abort()
@@ -82,7 +83,7 @@ func JWTAuthMiddleware(c *gin.Context) {
 
 	if !(len(parts) == 2 && parts[0] == "Bearer") {
 		c.JSON(http.StatusOK, gin.H{
-			"code": errs.CodeAuth,
+			"code": CodeAuth,
 			"msg":  "请求头中的auth格式错误",
 		})
 		//阻止调用后续的函数
@@ -94,14 +95,14 @@ func JWTAuthMiddleware(c *gin.Context) {
 		err1, ok := err.(*jwt.ValidationError)
 		if ok && err1.Errors == jwt.ValidationErrorExpired {
 			c.JSON(http.StatusOK, gin.H{
-				"code": errs.CodeAuth,
+				"code": CodeAuth,
 				"msg":  "token已过期,请重新登录",
 			})
 			c.Abort()
 			return
 		}
 		c.JSON(http.StatusOK, gin.H{
-			"code": errs.CodeAuth,
+			"code": CodeAuth,
 			"msg":  "无效的token",
 		})
 		c.Abort()
